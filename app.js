@@ -740,8 +740,9 @@ function renderDialogueCard(dlg, options = {}) {
         const row = card.querySelector(`.turn-row[data-turn-key="${key}"]`);
         const fb = row.querySelector('.turn-feedback-box');
         fb.classList.remove('hidden');
+        const hanziSpan = showHanzi && turn.hanzi ? `<span class="turn-hanzi">${turn.hanzi}</span>` : '';
         fb.innerHTML = `
-          <div>👁️ <strong>Эталон:</strong> ${turn.answer} <span class="turn-hanzi">${turn.hanzi}</span>
+          <div>👁️ <strong>Эталон:</strong> ${turn.answer} ${hanziSpan}
             <button type="button" class="clip-play-btn" style="margin-left:6px" onclick="AudioEngine.speakZh('${turn.hanzi.replace(/'/g, "\\'")}')">🔊</button>
           </div>
           <div class="muted" style="font-size:0.8rem">${turn.ru}</div>
@@ -777,16 +778,19 @@ function gradeDialogueCard(card, dlg, answersMap, logErrors = true) {
     const userVal = answersMap[key] || '';
     const res = checkDialogueTurn(turn, userVal);
 
+    const showHanzi = document.getElementById('showHanziToggle')?.checked;
+    const hanziHint = showHanzi && turn.hanzi ? ` (${turn.hanzi})` : '';
+
     fb.classList.remove('hidden');
     if (res.ok) {
       correct++;
       row.classList.add('correct');
       fb.innerHTML = res.toneWarn
-        ? `✅ Слова верные! Обратите внимание на тоны эталона: <strong>${turn.answer}</strong> (${turn.hanzi})`
-        : `✅ Отлично! <strong>${turn.answer}</strong> (${turn.hanzi})`;
+        ? `✅ Слова верные! Обратите внимание на тоны эталона: <strong>${turn.answer}</strong>${hanziHint}`
+        : `✅ Отлично! <strong>${turn.answer}</strong>${hanziHint}`;
     } else {
       row.classList.add('wrong');
-      fb.innerHTML = `❌ Неточно. Эталон: <strong>${turn.answer}</strong> (${turn.hanzi}) — <em>${turn.ru}</em>
+      fb.innerHTML = `❌ Неточно. Эталон: <strong>${turn.answer}</strong>${hanziHint} — <em>${turn.ru}</em>
         <div class="muted" style="font-size:0.78rem;margin-top:2px">💡 ${turn.hint}</div>`;
       if (logErrors) {
         // Find preceding speaker line as context
@@ -966,10 +970,10 @@ function renderVocabGrid() {
   grid.innerHTML = list.map(v => `
     <div class="vocab-card ${v.page52 ? 'p52-highlight' : ''}">
       <div class="vocab-top">
-        <span class="vocab-hanzi">${v.hanzi}</span>
+        <span class="vocab-pinyin-big">${v.pinyin}</span>
         <button type="button" class="clip-play-btn" onclick="AudioEngine.speakZh('${v.hanzi}')">🔊</button>
       </div>
-      <div class="vocab-pinyin">${v.pinyin} <span class="vocab-pos">(${v.pos})</span></div>
+      <div class="vocab-pos">${v.pos} • Урок ${v.lesson}</div>
       <div class="vocab-ru">${v.ru}</div>
       ${v.note ? `<div class="vocab-note">${v.note}</div>` : ''}
     </div>
@@ -998,18 +1002,22 @@ function startVocabQuiz() {
     const q = questions[idx];
     const distractors = p52Words.filter(w => w.pinyin !== q.pinyin).sort(() => Math.random() - 0.5).slice(0, 3);
     const opts = [q, ...distractors].sort(() => Math.random() - 0.5);
+    const reverseMode = idx % 2 === 1;
 
     box.innerHTML = `
       <div class="card" style="border-color:var(--blue);margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="muted">Вопрос ${idx + 1} из ${questions.length} (стр. 52)</span>
+          <span class="muted">Вопрос ${idx + 1} из ${questions.length} (стр. 52, только пиньинь)</span>
           <button type="button" class="btn-tiny" onclick="document.getElementById('vocabQuizContainer').classList.add('hidden')">Закрыть ✕</button>
         </div>
-        <h3 style="margin-top:8px;font-size:1.25rem;">Что значит слово: <span style="color:#93c5fd">${q.pinyin}</span> (${q.hanzi})?
-          <button type="button" class="clip-play-btn" style="margin-left:8px" onclick="AudioEngine.speakZh('${q.hanzi}')">🔊</button>
-        </h3>
+        ${reverseMode
+          ? `<h3 style="margin-top:8px;font-size:1.25rem;">Как на пиньине переводится: <span style="color:#fcd34d">«${q.ru}»</span>?</h3>`
+          : `<h3 style="margin-top:8px;font-size:1.25rem;">Что значит слово: <span style="color:#93c5fd">${q.pinyin}</span>?
+              <button type="button" class="clip-play-btn" style="margin-left:8px" onclick="AudioEngine.speakZh('${q.hanzi}')">🔊</button>
+            </h3>`
+        }
         <div class="quiz-options-grid">
-          ${opts.map((o, oi) => `<button type="button" class="quiz-opt-btn" data-ok="${o.pinyin === q.pinyin}">${o.ru}</button>`).join('')}
+          ${opts.map(o => `<button type="button" class="quiz-opt-btn" data-ok="${o.pinyin === q.pinyin}">${reverseMode ? o.pinyin : o.ru}</button>`).join('')}
         </div>
       </div>
     `;
