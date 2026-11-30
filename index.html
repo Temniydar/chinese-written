@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✍️ Китайский язык — Письменная часть КР (Диктант + Диалоги)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✍️</text></svg>">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">写</div>
+        <div class="brand-title">
+          <h1>
+            Китайский — Письменная часть КР
+            <span class="badge">Диктант + Диалоги</span>
+          </h1>
+          <p>3 фонетических диктанта с оригинальным аудио • Диалоги Кондрашевского • Слова стр. 52</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="hdr-btn" id="speedToggleBtn" title="Скорость аудио и речи">
+          ⚡ Скорость: 1.0x
+        </button>
+        <button class="hdr-btn" id="pinyinBarToggleBtn" title="Показать/скрыть панель тоновых букв">
+          ⌨️ Тоны пиньиня
+        </button>
+        <button class="hdr-btn error-badge" id="errorCountBadge" title="Перейти к работе над ошибками">
+          ❌ Ошибок: 0
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-nav">
+    <div class="tabs-container">
+      <button class="tab-btn active" data-target="dictation">🎧 1. Фонетический диктант (1–3)</button>
+      <button class="tab-btn" data-target="dialogues">💬 2. Диалоги (Кондрашевский)</button>
+      <button class="tab-btn" data-target="exam">📝 3. Симулятор Письменной КР</button>
+      <button class="tab-btn" data-target="vocab">📚 4. Слова стр. 52 &amp; Правила</button>
+      <button class="tab-btn" data-target="errors">❌ 5. Работа над ошибками</button>
+    </div>
+  </nav>
+
+  <!-- Floating Pinyin Tone Helper Bar -->
+  <div class="pinyin-helper-bar hidden" id="pinyinHelperBar">
+    <div class="pinyin-helper-inner">
+      <div class="pinyin-helper-hint">
+        <span>💡 Совет: печатайте цифру тона сразу после слога (<code>en3</code> ➔ <code>ěn</code>, <code>ni3</code> ➔ <code>nǐ</code>) или нажмите букву:</span>
+        <button class="btn-tiny" id="closePinyinBarBtn">✕</button>
+      </div>
+      <div class="pinyin-vowel-groups" id="pinyinVowelButtons"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- TAB 1: PHONETIC DICTATION -->
+    <section class="view-pane active" id="pane-dictation">
+      <div class="variant-bar">
+        <div class="variant-pills" id="variantPills"></div>
+        <div class="variant-actions">
+          <button class="btn-sm" id="randomVariantBtn">🎲 Случайный вариант</button>
+          <button class="btn-sm btn-outline" id="toggleSheetBtn">🖼️ Показать скан бланка</button>
+        </div>
+      </div>
+
+      <!-- Sheet Scan Modal / Collapsible -->
+      <div class="sheet-preview-box hidden" id="sheetPreviewBox">
+        <div class="sheet-preview-head">
+          <span>📄 Оригинальное фото задания</span>
+          <button class="btn-tiny" id="closeSheetBtn">Скрыть ✕</button>
+        </div>
+        <img id="sheetPreviewImg" src="" alt="Оригинальный лист фонетического диктанта">
+      </div>
+
+      <!-- Audio Player Card -->
+      <div class="card audio-master-card">
+        <div class="audio-master-top">
+          <div>
+            <h2 id="dictTitle">Вариант 1 (Фото 1)</h2>
+            <p class="muted" id="dictSubtitle"></p>
+          </div>
+          <label class="toggle-label" title="Остановить общую запись автоматически в конце заданий этого бланка">
+            <input type="checkbox" id="autoStopCheck" checked>
+            <span>Авто-стоп в конце бланка</span>
+          </label>
+        </div>
+
+        <div class="audio-player-row">
+          <audio id="mainDictAudio" controls preload="metadata"></audio>
+        </div>
+
+        <div class="audio-jump-row" id="audioJumpRow"></div>
+        <p class="audio-note" id="dictAudioNote"></p>
+      </div>
+
+      <!-- Dictation Tasks Container -->
+      <div id="dictationTasksContainer"></div>
+
+      <!-- Dictation Bottom Controls -->
+      <div class="dictation-actions-bar">
+        <button class="btn-primary" id="checkDictationBtn">✅ Проверить весь диктант</button>
+        <button class="btn-secondary" id="revealDictationBtn">👁️ Показать ответы</button>
+        <button class="btn-ghost" id="resetDictationBtn">🔄 Сбросить ответы</button>
+      </div>
+
+      <div class="result-banner hidden" id="dictationResultBanner"></div>
+    </section>
+
+    <!-- TAB 2: KONDRASHEVSKY DIALOGUES -->
+    <section class="view-pane" id="pane-dialogues">
+      <div class="dialogues-toolbar">
+        <div class="filter-pills" id="dialoguePageFilters">
+          <button class="pill active" data-page="all">Все страницы</button>
+          <button class="pill" data-page="15">Стр. 15 (Урок 1)</button>
+          <button class="pill" data-page="35">Стр. 35–36 (Урок 3)</button>
+          <button class="pill" data-page="44">Стр. 44–46 (Урок 4)</button>
+          <button class="pill" data-page="54">Стр. 54–55 (Урок 5)</button>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" data-dmode="type">⌨️ Писать пиньинь</button>
+          <button class="mode-btn" data-dmode="chips">🧩 Собирать из блоков</button>
+        </div>
+      </div>
+
+      <div class="dialogue-options-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="showRuToggle" checked>
+          <span>Показывать перевод (рус.)</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="showHanziToggle" checked>
+          <span>Показывать иероглифы в репликах</span>
+        </label>
+      </div>
+
+      <div id="dialoguesListContainer" class="dialogues-stack"></div>
+    </section>
+
+    <!-- TAB 3: EXAM SIMULATOR -->
+    <section class="view-pane" id="pane-exam">
+      <div class="card exam-intro-card" id="examIntroCard">
+        <h2>📝 Симулятор реальной Письменной КР</h2>
+        <p class="muted">Как на контрольной: система случайно выберет <strong>1 из 3 фонетических диктантов</strong> и <strong>2 диалога из учебника Кондрашевского</strong> (стр. 15, 35–36, 44, 46, 54–55), которые нужно закончить.</p>
+        <ul class="exam-checklist">
+          <li>⏱️ Таймер: <strong>15 минут</strong> на всю письменную работу</li>
+          <li>🎧 Оригинальная аудиозапись диктанта с переходом по заданиям</li>
+          <li>🚫 Подсказки и ответы скрыты до момента сдачи работы</li>
+          <li>📊 Автоматический подсчёт баллов и сохранение ошибок для отработки</li>
+        </ul>
+        <button class="btn-primary btn-lg" id="startExamBtn">🚀 Начать пробную контрольную</button>
+      </div>
+
+      <div id="examActiveArea" class="hidden">
+        <div class="exam-sticky-bar">
+          <div class="exam-timer" id="examTimer">⏱️ 15:00</div>
+          <div class="exam-progress-label" id="examLabel">Билет сформирован</div>
+          <button class="btn-primary" id="finishExamBtn">🏁 Сдать и проверить</button>
+        </div>
+
+        <div id="examResultBox" class="result-banner hidden"></div>
+        <div id="examContent"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VOCAB (P.52) & WRITTEN RULES -->
+    <section class="view-pane" id="pane-vocab">
+      <div class="card">
+        <div class="vocab-header">
+          <div>
+            <h2>📚 Словарь к письменной части (особо: стр. 52)</h2>
+            <p class="muted">Неизвестные слова со стр. 52 понадобятся для диалогов на стр. 54–55!</p>
+          </div>
+          <div class="filter-pills" id="vocabFilterPills">
+            <button class="pill active" data-vfilter="p52">⭐ Новые слова (стр. 52)</button>
+            <button class="pill" data-vfilter="all">Все слова (Уроки 1–5)</button>
+          </div>
+        </div>
+
+        <div class="vocab-quiz-banner">
+          <span>🎯 Проверьте, запомнили ли вы слова со стр. 52:</span>
+          <button class="btn-sm" id="startVocabQuizBtn">⚡ Блиц-тест по словам стр. 52</button>
+        </div>
+
+        <div id="vocabQuizContainer" class="hidden"></div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+      </div>
+
+      <div class="card rules-card">
+        <h2>📌 Главные правила для письменной работы (шпаргалка)</h2>
+        <div class="rules-grid">
+          <div class="rule-item">
+            <h3>1. Куда ставить знак тона?</h3>
+            <p>Иерархия гласных: <strong>a ➔ o ➔ e ➔ i / u ➔ ü</strong>.</p>
+            <p class="rule-ex">Пример: <code>jiào</code> (на a), <code>zhuō</code> (на o), <code>xiě</code> (на e).<br>
+            ⚠️ Исключение <strong>iu / ui</strong>: знак тона всегда на <strong>последнюю</strong> гласную: <code>xiū</code>, <code>suì</code>, <code>shuǐ</code>!</p>
+          </div>
+          <div class="rule-item">
+            <h3>2. Буква ü после j, q, x</h3>
+            <p>После <strong>j, q, x</strong> умляут <code>ü</code> пишется без точек (как <code>u</code>), но читается как [ю]:</p>
+            <p class="rule-ex"><code>qù</code> (не qǜ), <code>xué</code> (не xüé), <code>qún</code>, <code>quán</code>.</p>
+          </div>
+          <div class="rule-item">
+            <h3>3. Изменение тона «bù» (不)</h3>
+            <p>Обычно <code>bù</code> (4-й тон): <code>bù máng</code>, <code>bù hǎo</code>.<br>
+            Но перед 4-м тоном меняется на <strong>2-й тон (bú)</strong>!</p>
+            <p class="rule-ex">Обязательно для стр. 54–55: <strong><code>bú shì</code></strong> (не является / нет).</p>
+          </div>
+          <div class="rule-item">
+            <h3>4. Порядок слов: «yě» и «dōu»</h3>
+            <p>Наречия <code>yě</code> (тоже) и <code>dōu</code> (все) стоят <strong>после подлежащего</strong> и <strong>перед глаголом/отрицанием</strong>:</p>
+            <p class="rule-ex"><code>Wǒmen dōu bù máng.</code> (Мы все не заняты).<br>
+            Если есть оба — сначала <code>yě</code>, потом <code>dōu</code>.</p>
+          </div>
+          <div class="rule-item">
+            <h3>5. Частица «de» (的)</h3>
+            <p>Ставится между владельцем и предметом (всегда лёгкий тон): <code>wǒ de shū</code> (моя книга), <code>tā de chē</code> (его машина).</p>
+            <p class="rule-ex">С родственниками опускается: <code>wǒ bàba</code>, <code>nǐ gēge</code>, но <code>wǒ māma de péngyou</code> (друг моей мамы).</p>
+          </div>
+          <div class="rule-item">
+            <h3>6. Тоны 3 + 3 ➔ 2 + 3</h3>
+            <p>В письменном пиньине пишется базовый тон (<code>nǐ hǎo</code>, <code>wǒ hěn hǎo</code>), но читается первый 3-й тон как 2-й: <code>ní hǎo</code>, <code>wó hén hǎo</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ERROR BANK -->
+    <section class="view-pane" id="pane-errors">
+      <div class="card">
+        <div class="vocab-header">
+          <div>
+            <h2>❌ Работа над ошибками</h2>
+            <p class="muted">Сюда автоматически попадают ошибки из фонетических диктантов, диалогов и симулятора КР.</p>
+          </div>
+          <button class="btn-ghost" id="clearErrorsBtn">🗑️ Очистить список</button>
+        </div>
+        <div id="errorBankContainer"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Письменная часть КР • Кондрашевский (стр. 15, 35–36, 44, 46, 52, 54–55) + Диктанты FLTRP 1–3
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
