@@ -441,6 +441,31 @@ main {
 .task-header h3 { font-size: 1.08rem; font-weight: 700; }
 .task-instruction { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
 
+.task-audio-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.task-audio-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #93c5fd;
+  white-space: nowrap;
+}
+
+.task-audio-player {
+  flex: 1;
+  min-width: 220px;
+  height: 36px;
+}
+
 .task-grid {
   display: grid;
   gap: 10px;

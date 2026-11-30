@@ -11,6 +11,7 @@ const DICTATIONS = [
     "tasks": [
       {
         "id": "v1_t1",
+        "audioFile": "assets/tasks/v1_t1.mp3",
         "num": 1,
         "type": "repeat",
         "title": "1. Повторяйте слоги за диктором (4 тона)",
@@ -278,6 +279,7 @@ const DICTATIONS = [
       },
       {
         "id": "v1_t2",
+        "audioFile": "assets/tasks/v1_t2.mp3",
         "num": 2,
         "type": "initials",
         "title": "2. Впишите услышанную инициаль",
@@ -452,6 +454,7 @@ const DICTATIONS = [
       },
       {
         "id": "v1_t3",
+        "audioFile": "assets/tasks/v1_t3.mp3",
         "num": 3,
         "type": "finals",
         "title": "3. Впишите услышанную финаль (с тоном)",
@@ -613,6 +616,7 @@ const DICTATIONS = [
       },
       {
         "id": "v1_t4",
+        "audioFile": "assets/tasks/v1_t4.mp3",
         "num": 4,
         "type": "tones",
         "title": "4. Укажите тон услышанного слога",
@@ -755,6 +759,7 @@ const DICTATIONS = [
     "tasks": [
       {
         "id": "v2_t1",
+        "audioFile": "assets/tasks/v2_t1.mp3",
         "num": 1,
         "type": "initials",
         "title": "1. Впишите услышанную инициаль (j / q / x)",
@@ -862,6 +867,7 @@ const DICTATIONS = [
       },
       {
         "id": "v2_t2",
+        "audioFile": "assets/tasks/v2_t2.mp3",
         "num": 2,
         "type": "finals",
         "title": "2. Впишите услышанную финаль (с тоном)",
@@ -1036,6 +1042,7 @@ const DICTATIONS = [
       },
       {
         "id": "v2_t3",
+        "audioFile": "assets/tasks/v2_t3.mp3",
         "num": 3,
         "type": "tones",
         "title": "3. Укажите тон услышанного слога",
@@ -1178,6 +1185,7 @@ const DICTATIONS = [
     "tasks": [
       {
         "id": "v3_t1",
+        "audioFile": "assets/tasks/v3_t1.mp3",
         "num": 1,
         "type": "initials",
         "title": "1. Впишите услышанную инициаль (z, c, s, zh, ch, sh, r)",
@@ -1318,6 +1326,7 @@ const DICTATIONS = [
       },
       {
         "id": "v3_t2",
+        "audioFile": "assets/tasks/v3_t2.mp3",
         "num": 2,
         "type": "finals",
         "title": "2. Впишите услышанную финаль (с тоном)",
@@ -1479,6 +1488,7 @@ const DICTATIONS = [
       },
       {
         "id": "v3_t3",
+        "audioFile": "assets/tasks/v3_t3.mp3",
         "num": 3,
         "type": "tones",
         "title": "3. Укажите тон услышанного слога",

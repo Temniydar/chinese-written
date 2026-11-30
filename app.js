@@ -137,10 +137,15 @@ const AudioEngine = {
     }
   },
 
+  pauseAllHtmlAudio(exceptEl = null) {
+    document.querySelectorAll('audio').forEach(a => {
+      if (a !== exceptEl && !a.paused) a.pause();
+    });
+  },
+
   async playClip(variantId, url, range, btnEl = null) {
     this.stopClip();
-    const mainAudio = document.getElementById('mainDictAudio');
-    if (mainAudio && !mainAudio.paused) mainAudio.pause();
+    this.pauseAllHtmlAudio();
 
     if (btnEl) {
       this.activeBtn = btnEl;
@@ -393,22 +398,24 @@ function renderTasksInto(container, variant, answersStore, isExamMode) {
           <h3>${task.title}</h3>
           <p class="task-instruction">${task.instruction}</p>
         </div>
-        ${!isExamMode ? `<button class="btn-tiny jump-task-btn" data-t="${task.jumpTime}">▶ Слушать с начала задания</button>` : ''}
       </div>
+      ${task.audioFile ? `
+        <div class="task-audio-bar">
+          <span class="task-audio-label">🎧 Аудио Задания ${task.num} (отдельно):</span>
+          <audio controls preload="metadata" class="task-audio-player" src="${task.audioFile}"></audio>
+        </div>
+      ` : ''}
       <div class="task-grid cols-${task.cols}" id="grid_${task.id}"></div>
     `;
 
-    if (!isExamMode) {
-      const jumpBtn = card.querySelector('.jump-task-btn');
-      if (jumpBtn) {
-        jumpBtn.addEventListener('click', () => {
-          const audio = document.getElementById('mainDictAudio');
-          AudioEngine.stopClip();
-          audio.currentTime = parseFloat(jumpBtn.dataset.t);
-          audio.playbackRate = AudioEngine.speed;
-          audio.play().catch(() => {});
-        });
-      }
+    const taskAudioEl = card.querySelector('.task-audio-player');
+    if (taskAudioEl) {
+      taskAudioEl.playbackRate = AudioEngine.speed;
+      taskAudioEl.addEventListener('play', () => {
+        AudioEngine.stopClip();
+        AudioEngine.pauseAllHtmlAudio(taskAudioEl);
+        taskAudioEl.playbackRate = AudioEngine.speed;
+      });
     }
 
     const grid = card.querySelector(`#grid_${task.id}`);
@@ -1109,10 +1116,16 @@ document.addEventListener('DOMContentLoaded', () => {
   speedBtn.addEventListener('click', () => {
     AudioEngine.speed = AudioEngine.speed === 1.0 ? 0.85 : 1.0;
     speedBtn.textContent = `⚡ Скорость: ${AudioEngine.speed === 1.0 ? '1.0x' : '0.85x'}`;
-    const mainAudio = document.getElementById('mainDictAudio');
-    const examAudio = document.getElementById('examDictAudio');
-    if (mainAudio) mainAudio.playbackRate = AudioEngine.speed;
-    if (examAudio) examAudio.playbackRate = AudioEngine.speed;
+    document.querySelectorAll('audio').forEach(a => {
+      a.playbackRate = AudioEngine.speed;
+    });
+  });
+
+  // Pause other audio players when main audio plays
+  document.getElementById('mainDictAudio').addEventListener('play', e => {
+    AudioEngine.stopClip();
+    AudioEngine.pauseAllHtmlAudio(e.target);
+    e.target.playbackRate = AudioEngine.speed;
   });
 
   // Tab 1 buttons
